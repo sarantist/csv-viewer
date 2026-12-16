@@ -27,3 +27,4 @@ dependencyResolutionManagement {
 rootProject.name = "csv-viewer"
 
 include(":app")
+include(":csv-parser")
