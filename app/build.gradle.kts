@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
 
 android {
@@ -31,10 +33,30 @@ android {
         buildConfig = true
         compose = true
     }
+
+    lint {
+        warningsAsErrors = true
+        // Version-update checks would fail an unchanged build.
+        disable += setOf(
+            "AndroidGradlePluginVersion",
+            "GradleDependency",
+            "NewerVersionAvailable",
+            "OldTargetApi"
+        )
+    }
 }
 
 kotlin {
     jvmToolchain(libs.versions.jvmToolchain.get().toInt())
+}
+
+ktlint {
+    version.set(libs.versions.ktlint)
+}
+
+detekt {
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 dependencies {
