@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">CSV Viewer</string>
+    <string name="loading">Loading the file</string>
+    <string name="load_error">Couldn\'t load the file.</string>
+    <string name="retry">Retry</string>
+    <string name="no_rows">No rows to show.</string>
+    <string name="empty_cell">Empty</string>
+    <plurals name="skipped_rows">
+        <item quantity="one">%1$d row couldn\'t be read (line %2$s)</item>
+        <item quantity="other">%1$d rows couldn\'t be read (lines %2$s)</item>
+    </plurals>
 </resources>
