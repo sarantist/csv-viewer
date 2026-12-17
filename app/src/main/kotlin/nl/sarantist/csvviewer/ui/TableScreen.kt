@@ -47,26 +47,48 @@ private const val MAX_LISTED_LINES = 10
 @Composable
 fun TableRoute(viewModel: TableViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    TableScreen(uiState = uiState, onRetry = viewModel::retry)
+    TableScreen(
+        uiState = uiState,
+        onRetry = viewModel::retry,
+        onCellClick = viewModel::openCell,
+        onCellDialogDismiss = viewModel::closeCell
+    )
 }
 
 @Composable
-fun TableScreen(uiState: TableUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun TableScreen(
+    uiState: TableUiState,
+    onRetry: () -> Unit,
+    onCellClick: (CellPosition) -> Unit,
+    onCellDialogDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
     ) { innerPadding ->
         when (uiState) {
             TableUiState.Loading -> LoadingIndicator(Modifier.padding(innerPadding))
+
             TableUiState.Error -> LoadError(onRetry, Modifier.padding(innerPadding))
-            is TableUiState.Success -> TableContent(uiState.table, innerPadding)
+
+            is TableUiState.Success -> {
+                TableContent(uiState.table, innerPadding, onCellClick)
+                uiState.openCell?.let { cell ->
+                    CellDialog(uiState.table.columns[cell.column], cell.row, onCellDialogDismiss)
+                }
+            }
         }
     }
 }
 
 /** Lets the rows scroll behind the navigation bar, but not past its top. */
 @Composable
-private fun TableContent(table: TypedTable, innerPadding: PaddingValues) {
+private fun TableContent(
+    table: TypedTable,
+    innerPadding: PaddingValues,
+    onCellClick: (CellPosition) -> Unit
+) {
     val layoutDirection = LocalLayoutDirection.current
     val bottomPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding())
     Column(
@@ -82,7 +104,7 @@ private fun TableContent(table: TypedTable, innerPadding: PaddingValues) {
         if (table.rowCount == 0) {
             CenteredMessage(stringResource(R.string.no_rows), Modifier.padding(bottomPadding))
         } else {
-            DataTable(table, contentPadding = bottomPadding)
+            DataTable(table, contentPadding = bottomPadding, onCellClick = onCellClick)
         }
     }
 }
@@ -166,7 +188,9 @@ private fun TableScreenPreview() {
     CsvViewerTheme {
         TableScreen(
             uiState = TableUiState.Success(table),
-            onRetry = {}
+            onRetry = {},
+            onCellClick = {},
+            onCellDialogDismiss = {}
         )
     }
 }

@@ -3,13 +3,19 @@ package nl.sarantist.csvviewer.ui
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -119,13 +125,64 @@ class TableScreenTest {
         composeRule.onNodeWithText("No rows to show.").assertIsDisplayed()
     }
 
-    private fun setScreen(uiState: TableUiState, onRetry: () -> Unit = {}) {
+    @Test
+    fun asksToShowTheFullValueOfATappedCell() {
+        var tappedCell: CellPosition? = null
+        setScreen(TableUiState.Success(TABLE), onCellClick = { tappedCell = it })
+
+        composeRule.onNodeWithText("7")
+            .assert(hasClickLabel("Show full value"))
+            .assertTouchHeightIsEqualTo(48.dp)
+            .performClick()
+        assertEquals(CellPosition(row = 1, column = 1), tappedCell)
+    }
+
+    @Test
+    fun doesNotOpenEmptyCells() {
+        setScreen(TableUiState.Success(TABLE))
+
+        composeRule.onAllNodesWithContentDescription("Empty")
+            .assertCountEquals(2)
+            .assertAll(!hasClickAction())
+    }
+
+    @Test
+    fun showsTheOpenCellInFullInADialogUntilItIsClosed() {
+        val note = "A note that is far too long to fit in one table column on a phone screen"
+        val table = TypedTable(listOf(TextColumn("Note", listOf(note))), emptyList())
+        var dismissals = 0
+        setScreen(
+            TableUiState.Success(table, openCell = CellPosition(row = 0, column = 0)),
+            onCellDialogDismiss = { dismissals++ }
+        )
+
+        composeRule.onNode(hasText("Note") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        composeRule.onNode(hasText(note) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        composeRule.onNodeWithText("Close").performClick()
+        assertEquals(1, dismissals)
+    }
+
+    private fun hasClickLabel(label: String) = SemanticsMatcher("click label is \"$label\"") {
+        it.config.getOrNull(SemanticsActions.OnClick)?.label == label
+    }
+
+    private fun setScreen(
+        uiState: TableUiState,
+        onRetry: () -> Unit = {},
+        onCellClick: (CellPosition) -> Unit = {},
+        onCellDialogDismiss: () -> Unit = {}
+    ) {
         composeRule.setContent {
             val britishEnglish = Configuration(LocalConfiguration.current).apply {
                 setLocale(Locale.UK)
             }
             CompositionLocalProvider(LocalConfiguration provides britishEnglish) {
-                TableScreen(uiState = uiState, onRetry = onRetry)
+                TableScreen(
+                    uiState = uiState,
+                    onRetry = onRetry,
+                    onCellClick = onCellClick,
+                    onCellDialogDismiss = onCellDialogDismiss
+                )
             }
         }
     }

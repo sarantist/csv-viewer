@@ -61,4 +61,19 @@ class TableViewModelTest {
             assertEquals(TableUiState.Success(TABLE), awaitItem())
         }
     }
+
+    @Test
+    fun `opens a cell to show its full value and closes it again`() = runTest {
+        val viewModel = TableViewModel(repository)
+        repository.succeed(TABLE)
+        val cell = CellPosition(row = 1, column = 0)
+
+        viewModel.uiState.test {
+            assertEquals(TableUiState.Success(TABLE), awaitItem())
+            viewModel.openCell(cell)
+            assertEquals(TableUiState.Success(TABLE, openCell = cell), awaitItem())
+            viewModel.closeCell()
+            assertEquals(TableUiState.Success(TABLE), awaitItem())
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package nl.sarantist.csvviewer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
@@ -20,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -44,9 +45,13 @@ private const val ROWS_MEASURED_FOR_WIDTH = 100
 private const val EMPTY_CELL_TEXT = "—"
 
 @Composable
-fun DataTable(table: TypedTable, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
-    val locale = LocalConfiguration.current.locales[0]
-    val formatter = remember(locale) { CellFormatter(locale) }
+fun DataTable(
+    table: TypedTable,
+    contentPadding: PaddingValues,
+    onCellClick: (CellPosition) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val formatter = rememberCellFormatter()
     val columnWidths = rememberColumnWidths(table.columns, formatter)
     BoxWithConstraints(modifier) {
         val tableWidth = maxOf(columnWidths.fold(0.dp, Dp::plus), maxWidth)
@@ -62,7 +67,7 @@ fun DataTable(table: TypedTable, contentPadding: PaddingValues, modifier: Modifi
                 HorizontalDivider()
             }
             items(table.rowCount) { row ->
-                DataRow(table.columns, row, columnWidths, formatter)
+                DataRow(table.columns, row, columnWidths, formatter, onCellClick)
                 HorizontalDivider()
             }
         }
@@ -99,12 +104,11 @@ private fun DataRow(
     columns: List<Column>,
     row: Int,
     columnWidths: List<Dp>,
-    formatter: CellFormatter
+    formatter: CellFormatter,
+    onCellClick: (CellPosition) -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = MIN_ROW_HEIGHT),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         columns.forEachIndexed { index, column ->
@@ -112,19 +116,36 @@ private fun DataRow(
                 text = formatter.text(column, row),
                 contentDescription = formatter.contentDescription(column, row),
                 width = columnWidths[index],
-                textAlign = column.textAlign
+                textAlign = column.textAlign,
+                onClick = { onCellClick(CellPosition(row, index)) }
             )
         }
     }
 }
 
 @Composable
-private fun DataCell(text: String?, contentDescription: String?, width: Dp, textAlign: TextAlign) {
+private fun DataCell(
+    text: String?,
+    contentDescription: String?,
+    width: Dp,
+    textAlign: TextAlign,
+    onClick: () -> Unit
+) {
     val description = if (text == null) stringResource(R.string.empty_cell) else contentDescription
+    val clickLabel = stringResource(R.string.show_full_value)
     Text(
         text = text ?: EMPTY_CELL_TEXT,
         modifier = Modifier
             .width(width)
+            .then(
+                if (text == null) {
+                    Modifier
+                } else {
+                    Modifier.clickable(onClickLabel = clickLabel, onClick = onClick)
+                }
+            )
+            .heightIn(min = MIN_ROW_HEIGHT)
+            .wrapContentHeight()
             .padding(horizontal = CELL_HORIZONTAL_PADDING)
             .semantics { if (description != null) this.contentDescription = description },
         color = if (text == null) MaterialTheme.colorScheme.outline else Color.Unspecified,

@@ -7,5 +7,7 @@ sealed interface TableUiState {
 
     data object Error : TableUiState
 
-    data class Success(val table: TypedTable) : TableUiState
+    data class Success(val table: TypedTable, val openCell: CellPosition? = null) : TableUiState
 }
+
+data class CellPosition(val row: Int, val column: Int)

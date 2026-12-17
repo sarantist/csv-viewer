@@ -5,6 +5,8 @@
     <string name="retry">Retry</string>
     <string name="no_rows">No rows to show.</string>
     <string name="empty_cell">Empty</string>
+    <string name="show_full_value">Show full value</string>
+    <string name="close">Close</string>
     <plurals name="skipped_rows">
         <item quantity="one">%1$d row couldn\'t be read (line %2$s)</item>
         <item quantity="other">%1$d rows couldn\'t be read (lines %2$s)</item>

@@ -8,6 +8,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nl.sarantist.csvviewer.data.CsvRepository
 
@@ -23,6 +24,18 @@ class TableViewModel @Inject constructor(private val repository: CsvRepository) 
 
     fun retry() {
         load()
+    }
+
+    fun openCell(cell: CellPosition) {
+        updateTable { it.copy(openCell = cell) }
+    }
+
+    fun closeCell() {
+        updateTable { it.copy(openCell = null) }
+    }
+
+    private fun updateTable(change: (TableUiState.Success) -> TableUiState.Success) {
+        _uiState.update { state -> if (state is TableUiState.Success) change(state) else state }
     }
 
     private fun load() {

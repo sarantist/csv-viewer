@@ -1,5 +1,8 @@
 package nl.sarantist.csvviewer.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -36,4 +39,10 @@ class CellFormatter(locale: Locale) {
 
         else -> null
     }
+}
+
+@Composable
+fun rememberCellFormatter(): CellFormatter {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale) { CellFormatter(locale) }
 }
