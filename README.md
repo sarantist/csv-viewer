@@ -1,5 +1,7 @@
 # CSV Viewer
 
+[![CI](https://github.com/sarantist/csv-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/sarantist/csv-viewer/actions/workflows/ci.yml)
+
 CSV Viewer is an Android app that downloads a CSV file, works out the type of each column and
 shows the data as a table.
 
@@ -196,8 +198,8 @@ modules, except the checks that report newer versions of libraries, plugins or t
 would fail an unchanged build whenever something new is released.
 
 GitHub Actions runs `./gradlew check assembleRelease assembleDebug` on every push and pull request,
-and uploads the debug APK (see [Install without building](#install-without-building)). The UI
-tests need an emulator and run locally.
+and uploads the debug APK (see [Install without building](#install-without-building)). A second
+job runs the UI tests on an Android emulator.
 
 ## Limitations
 
