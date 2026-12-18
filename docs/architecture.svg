@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="210" viewBox="0 0 930 210" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect width="930" height="210" rx="16" fill="#ffffff"/>
+
+  <rect x="20" y="20" width="660" height="170" rx="14" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="38" y="46" font-size="13" font-weight="600" fill="#57606a">:app</text>
+  <rect x="710" y="20" width="200" height="170" rx="14" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="728" y="46" font-size="13" font-weight="600" fill="#57606a">:csv-parser</text>
+
+  <g text-anchor="middle">
+    <rect x="35" y="65" width="170" height="100" rx="10" fill="#ddf4ff" stroke="#54aeff"/>
+    <text x="120" y="110" font-size="15" font-weight="600" fill="#0a3069">TableScreen</text>
+    <text x="120" y="132" font-size="12" fill="#0a3069">Compose UI</text>
+
+    <rect x="265" y="65" width="170" height="100" rx="10" fill="#fbefff" stroke="#c297ff"/>
+    <text x="350" y="110" font-size="15" font-weight="600" fill="#3e1f79">TableViewModel</text>
+    <text x="350" y="132" font-size="12" fill="#3e1f79">TableUiState</text>
+
+    <rect x="495" y="65" width="170" height="100" rx="10" fill="#dafbe1" stroke="#4ac26b"/>
+    <text x="580" y="110" font-size="15" font-weight="600" fill="#044f1e">CsvRepository</text>
+    <text x="580" y="132" font-size="12" fill="#044f1e">download, infer types</text>
+
+    <rect x="725" y="65" width="170" height="100" rx="10" fill="#fff8c5" stroke="#d4a72c"/>
+    <text x="810" y="110" font-size="15" font-weight="600" fill="#4d2d00">parseCsv</text>
+    <text x="810" y="132" font-size="12" fill="#4d2d00">streaming RFC 4180</text>
+  </g>
+
+  <g stroke="#57606a" stroke-width="1.6" fill="none">
+    <path d="M205 100 H265" marker-end="url(#arrow)"/>
+    <path d="M265 130 H205" marker-end="url(#arrow)"/>
+    <path d="M435 100 H495" marker-end="url(#arrow)"/>
+    <path d="M495 130 H435" marker-end="url(#arrow)"/>
+    <path d="M665 100 H725" marker-end="url(#arrow)"/>
+    <path d="M725 130 H665" marker-end="url(#arrow)"/>
+  </g>
+
+  <g font-size="11" fill="#57606a" text-anchor="middle">
+    <text x="235" y="92">events</text>
+    <text x="235" y="148">state</text>
+    <text x="465" y="92">load</text>
+    <text x="465" y="148">table</text>
+    <text x="695" y="92">bytes</text>
+    <text x="695" y="148">rows</text>
+  </g>
+</svg>
