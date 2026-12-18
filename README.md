@@ -6,6 +6,7 @@ CSV Viewer is an Android app that downloads a CSV file, works out the type of ea
 shows the data as a table.
 
 <img src="docs/screenshot.png" alt="The sample CSV file shown as a table" width="300">
+<img src="docs/cell-dialog.png" alt="A tapped cell's full value in a dialog" width="300">
 
 ## Getting started
 
